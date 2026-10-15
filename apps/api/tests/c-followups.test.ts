@@ -45,9 +45,6 @@ describe("Feature C Follow-ups", () => {
   });
 
   it("T2 total overflow: rejects booking when totalAmount exceeds Decimal(12,2) column limit", async () => {
-    const sqlModeRes = await db.$queryRaw<Array<{ "@@sql_mode": string }>>`SELECT @@sql_mode`;
-    console.log("SQL MODE:", JSON.stringify(sqlModeRes));
-
     const { org, vendor } = await createTestUsers();
     const event = await createTestEvent(org.id);
 
@@ -79,17 +76,7 @@ describe("Feature C Follow-ups", () => {
 
     const bookingCount = await db.booking.count({ where: { eventId: event.id } });
     const paymentCount = await db.payment.count();
-    const existingBooking = await db.booking.findFirst({ where: { eventId: event.id } });
     const refreshedBooth = await db.booth.findUnique({ where: { id: booth.id } });
-
-    console.log("T2 ACTUAL RESULT:", {
-      status: res.status,
-      body: res.body,
-      bookingCount,
-      paymentCount,
-      bookingTotalAmount: existingBooking ? existingBooking.totalAmount.toString() : null,
-      boothStatus: refreshedBooth?.status
-    });
 
     expect(res.status).toBe(400);
     expect(res.body?.error?.code).toBe("BAD_REQUEST");
