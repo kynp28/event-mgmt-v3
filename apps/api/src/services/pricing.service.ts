@@ -25,22 +25,26 @@ export async function getEventFees(eventId: string, organizerId: string) {
 export async function createEventFee(eventId: string, organizerId: string, data: FeeInputPayload) {
   await verifyEventOwnership(eventId, organizerId);
 
-  const feeCount = await db.eventFee.count({ where: { eventId } });
-  if (feeCount >= MAX_FEES_PER_EVENT) {
-    throw new AppError(400, "LIMIT_EXCEEDED", `Maximum ${MAX_FEES_PER_EVENT} fees allowed per event`);
-  }
-
   try {
-    return await db.eventFee.create({
-      data: {
-        eventId,
-        name: data.name,
-        amount: new Prisma.Decimal(data.amount),
-        type: data.type
+    return await db.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM Event WHERE id = ${eventId} FOR UPDATE`;
+
+      const feeCount = await tx.eventFee.count({ where: { eventId } });
+      if (feeCount >= MAX_FEES_PER_EVENT) {
+        throw new AppError(400, "LIMIT_EXCEEDED", `Maximum ${MAX_FEES_PER_EVENT} fees allowed per event`);
       }
+
+      return await tx.eventFee.create({
+        data: {
+          eventId,
+          name: data.name,
+          amount: new Prisma.Decimal(data.amount),
+          type: data.type
+        }
+      });
     });
-  } catch (err: any) {
-    if (err.code === "P2002") {
+  } catch (err) {
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
       throw new AppError(409, "CONFLICT", "Fee name already exists in this event");
     }
     throw err;

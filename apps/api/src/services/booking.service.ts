@@ -2,6 +2,9 @@ import { db } from "../lib/db";
 import { Prisma } from "@prisma/client";
 import { CreateBookingPayload } from "@eventcore/shared";
 import { AppError } from "../utils/AppError";
+
+const MAX_BOOKING_TOTAL = new Prisma.Decimal("9999999999.99");
+
 export async function getMyBookings(vendorId: string) {
   return db.booking.findMany({
     where: { vendorId },
@@ -100,6 +103,10 @@ export async function createBooking(vendorId: string, data: CreateBookingPayload
               subtotal: subtotal.toFixed(2)
             };
           });
+        }
+
+        if (totalAmount.gt(MAX_BOOKING_TOTAL)) {
+          throw new AppError(400, "BAD_REQUEST", "Booking total exceeds the maximum allowed amount");
         }
 
         const holdExpiresAt = new Date(Date.now() + 10 * 60 * 1000); // +10 mins
