@@ -106,10 +106,8 @@ Owner browser check of Part A and Part B: PASSED (reported by owner on 2026-10-1
   - Vendor bookings page (`/vendor/bookings`): displays booth items with prices, fee snapshot breakdown with quantities and subtotals, and total taken directly from `booking.totalAmount` without recomputation; falls back gracefully when `feesSnapshot` is null.
 - **Follow-ups:**
   - Organizer payments page does not show the fee breakdown yet.
-  - Fee-cap check (20) is not atomic.
-  - Amount upper bound vs `Booking.totalAmount` Decimal(12,2) overflow is not enforced.
-  - No test yet proving the server does not auto-copy the booth type price (current test used equal prices).
   - Public booth map as a grid is backlog.
+  - Resolved in fix/c-followups.
 - **Quality Requirements Coverage:** รองรับข้อ 4 อย่างเคร่งครัด
 
 ## D. ยอมรับสัญญาเช่า
