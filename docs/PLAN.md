@@ -107,7 +107,7 @@ Owner browser check of Part A and Part B: PASSED (reported by owner on 2026-10-1
 - **Follow-ups:**
   - Organizer payments page does not show the fee breakdown yet.
   - Public booth map as a grid is backlog.
-  - Resolved in fix/c-followups.
+  - Resolved in fix/c-followups: the 20-fee cap is now atomic (Event row locked FOR UPDATE inside one transaction with the count and the insert); a booking total above 9999999999.99 (the Decimal(12,2) column limit) is rejected with 400 BAD_REQUEST before anything is written; a test proves booth type values are never auto-copied to booths.
 - **Quality Requirements Coverage:** รองรับข้อ 4 อย่างเคร่งครัด
 
 ## D. ยอมรับสัญญาเช่า
